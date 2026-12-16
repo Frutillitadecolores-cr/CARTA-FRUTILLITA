@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carta Virtual Especial 💕</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #ffe4ef 0%, #fbcfe8 50%, #f9a8d4 100%);
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #500724;
+      padding: 24px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* --- LLUVIA DE CORAZONES Y ESTRELLITAS EN EL FONDO --- */
+    .floating-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .sparkle {
+      position: absolute;
+      bottom: -30px;
+      font-size: 1.2rem;
+      opacity: 0.7;
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) rotate(0deg) scale(0.9);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.85;
+      }
+      85% {
+        opacity: 0.85;
+      }
+      100% {
+        transform: translateY(-108vh) rotate(25deg) scale(1.15);
+        opacity: 0;
+      }
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 500px;
+      text-align: center;
+    }
+
+    /* --- PORTADA SUPERIOR --- */
+    .cover-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(8px);
+      border: 2px solid #f472b6;
+      border-radius: 22px;
+      padding: 10px 18px 10px 12px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 30px rgba(219, 39, 119, 0.18);
+    }
+
+    .cover-avatar {
+      width: 68px;
+      height: 68px;
+      object-fit: cover;
+      object-position: top center;
+      border-radius: 16px;
+      border: 2.5px solid #ec4899;
+      background: #fce7f3;
+      flex-shrink: 0;
+    }
+
+    .cover-text {
+      text-align: left;
+    }
+
+    .cover-tag {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 1.1px;
+      color: #db2777;
+      font-weight: 800;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .cover-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #831843;
+    }
+
+    /* --- TARJETA DE PREGUNTAS --- */
+    .quiz-card {
+      position: relative;
+      background: rgba(255, 255, 255, 0.93);
+      backdrop-filter: blur(10px);
+      border: 2px solid #f9a8d4;
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 50px rgba(190, 24, 93, 0.2);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .card-decor {
+      font-size: 1.1rem;
+      letter-spacing: 6px;
+      margin-bottom: 10px;
+      color: #ec4899;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #fce7f3;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      border: 1px solid #fbcfe8;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 16.6%;
+      background: linear-gradient(90deg, #f472b6, #db2777);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .step-label {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #db2777;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .question-text {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: #831843;
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+
+    .sub-hint {
+      font-size: 0.86rem;
+      color: #be185d;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .option-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1.5px solid #f9a8d4;
+      background: #fff5f9;
+      color: #831843;
+      font-size: 0.96rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: #fce7f3;
+      border-color: #ec4899;
+      transform: translateX(4px);
+      box-shadow: 0 6px 16px rgba(236, 72, 153, 0.15);
+    }
+
+    .option-btn.correct {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #14532d;
+    }
+
+    .option-btn.wrong {
+      background: #ffe4e6;
+      border-color: #fb7185;
+      color: #881337;
+    }
+
+    .feedback {
+      margin-top: 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      min-height: 22px;
+      color: #e11d48;
+    }
+
+    .feedback.ok {
+      color: #15803d;
+    }
+
+    /* --- SOBRE Y CARTA ROSITA --- */
+    .hidden {
+      display: none;
+    }
+
+    .hint {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #831843;
+      background: rgba(255, 255, 255, 0.75);
+      padding: 8px 16px;
+      border-radius: 999px;
+      display: inline-block;
+      margin-bottom: 18px;
+      border: 1px solid #f9a8d4;
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: 100%;
+      min-height: 380px;
+      background: linear-gradient(180deg, #fff0f6 0%, #ffe4ef 100%);
+      border: 2.5px solid #f472b6;
+      border-radius: 24px;
+      box-shadow: 0 24px 60px rgba(190, 24, 93, 0.25);
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.3s ease;
+    }
+
+    .envelope-wrapper:hover {
+      transform: translateY(-4px);
+    }
+
+    .flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 175px;
+      background: linear-gradient(180deg, #f472b6 0%, #ec4899 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top;
+      transition: transform 0.6s ease;
+      z-index: 3;
+    }
+
+    .envelope-wrapper.open .flap {
+      transform: rotateX(180deg);
+      z-index: 0;
+    }
+
+    /* Sello de tu imagen en el sobre */
+    .envelope-seal {
+      position: absolute;
+      top: 118px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3.5px solid #ffffff;
+      box-shadow: 0 8px 24px rgba(190, 24, 93, 0.35);
+      background: #fce7f3;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .envelope-seal img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+    }
+
+    .envelope-wrapper.open .envelope-seal {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.7);
+      pointer-events: none;
+    }
+
+    .letter {
+      position: relative;
+      z-index: 1;
+      padding: 34px 26px;
+      font-family: "Georgia", serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: left;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.5s ease 0.25s, transform 0.5s ease 0.25s;
+    }
+
+    .envelope-wrapper.open .letter {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .letter-photo {
+      width: 110px;
+      height: 110px;
+      object-fit: cover;
+      object-position: top center;
+      border-radius: 18px;
+      border: 2.5px solid #f472b6;
+      background: #fce7f3;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(219, 39, 119, 0.18);
+    }
+
+    .letter h1 {
+      width: 100%;
+      font-size: 1.45rem;
+      margin-bottom: 14px;
+      color: #9d174d;
+      text-align: center;
+    }
+
+    .letter p {
+      font-size: 1rem;
+      line-height: 1.75;
+      color: #500724;
+      margin-bottom: 14px;
+    }
+
+    .signature {
+      width: 100%;
+      margin-top: 10px;
+      font-style: italic;
+      font-weight: bold;
+      color: #db2777;
+      text-align: right;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .shake {
+      animation: shake 0.3s ease;
+    }
+  </style>
+</head>
+<body>
+  <!-- FONDO ANIMADO DE CORAZONES Y ESTRELLITAS -->
+  <div class="floating-bg" id="floatingBg" aria-hidden="true"></div>
+
+  <div class="container">
+    <!-- 1. PORTADA CON TU IMAGEN -->
+    <header class="cover-banner">
+      <img
+        src="https://www.dropbox.com/scl/fi/o280coqxnl7bhwdizfeq7/Gemini_Generated_Image_e2f8b26c06c037e4.jpg?rlkey=tvdzmmrmxgyby8i79glw8lsa4&st=5owyy33o&raw=1"
+        alt="Portada de la carta virtual"
+        class="cover-avatar"
+      />
+      <div class="cover-text">
+        <span class="cover-tag">✨ Sorpresa para ti 💖</span>
+        <p class="cover-title">Responde las 6 preguntas para abrir tu carta</p>
+      </div>
+    </header>
+
+    <!-- 2. TRIVIA DE 6 PREGUNTAS -->
+    <div class="quiz-card" id="quizCard">
+      <div class="card-decor">💖 ✨ 💕 ✨ 💖</div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <p class="step-label" id="stepLabel">✨ Pregunta 1 de 6 ✨</p>
+      <h2 class="question-text" id="questionText"></h2>
+      <p class="sub-hint hidden" id="subHint"></p>
+
+      <div class="options-list" id="optionsList"></div>
+
+      <p class="feedback" id="feedbackText"></p>
+    </div>
+
+    <!-- 3. SOBRE INTERACTIVO -->
+    <div class="hidden" id="letterScene">
+      <p class="hint" id="hintText">🎉 ¡Lo lograste! Toca el sobre para abrir tu carta 💌</p>
+
+      <div class="envelope-wrapper" id="envelope" role="button" tabindex="0" aria-label="Abrir carta virtual">
+        <div class="flap"></div>
+
+        <!-- DETALLE / SELLO EN EL SOBRE -->
+        <div class="envelope-seal" aria-hidden="true">
+          <img src="https://www.dropbox.com/scl/fi/o280coqxnl7bhwdizfeq7/Gemini_Generated_Image_e2f8b26c06c037e4.jpg?rlkey=tvdzmmrmxgyby8i79glw8lsa4&st=5owyy33o&raw=1" alt="" />
+        </div>
+
+        <div class="letter">
+          <!-- IMAGEN DENTRO DE LA CARTA -->
+          <img
+            src="https://www.dropbox.com/scl/fi/o280coqxnl7bhwdizfeq7/Gemini_Generated_Image_e2f8b26c06c037e4.jpg?rlkey=tvdzmmrmxgyby8i79glw8lsa4&st=5owyy33o&raw=1"
+            alt="Recuerdo especial"
+            class="letter-photo"
+          />
+          <h1>Para ti, mi amor 💖</h1>
+          <p>
+            Aquí puedes escribir el mensaje largo o corto que quieras dedicarle.
+            Si quieres, pásame el texto y te lo dejo puesto aquí dentro.
+          </p>
+          <p>
+            Gracias por cada momento juntos, por hacerme reír y por ser mi persona favorita. ✨
+          </p>
+          <span class="signature">Con todo mi amor, Sheyla 💕</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // GENERA CORAZONES Y ESTRELLITAS FLOTANDO EN EL FONDO
+    const floatingBg = document.getElementById("floatingBg");
+    const icons = ["💖", "✨", "💕", "⭐", "💗", "🌸"];
+    for (let i = 0; i < 22; i++) {
+      const span = document.createElement("span");
+      span.className = "sparkle";
+      span.textContent = icons[i % icons.length];
+      span.style.left = `${Math.random() * 100}%`;
+      span.style.animationDuration = `${6 + Math.random() * 7}s`;
+      span.style.animationDelay = `${Math.random() * 6}s`;
+      span.style.fontSize = `${0.9 + Math.random() * 0.9}rem`;
+      floatingBg.appendChild(span);
+    }
+
+    const questions = [
+      {
+        question: "1. Nombre completo de nuestro bebé 🐧",
+        options: [
+          "Pen Pen",
+          "Cidar Jr de Alencar Lopez",
+          "Cidar Jr lopez",
+          "Pen Pen de Alencar"
+        ],
+        correctIndices: [1],
+        requiredSelections: 1,
+        hint: "Pista ✨: lleva nuestros dos apellidos completos."
+      },
+      {
+        question: "2. ¿Cuándo nos dimos nuestro primer beso real y dónde? 💋",
+        options: [
+          "En Cochabamba, en la madness",
+          "En La Paz en casa de Ariel",
+          "En Halloween el año pasado",
+          "En Coroico"
+        ],
+        correctIndices: [0],
+        requiredSelections: 1,
+        hint: "Pista 💕: no fue en La Paz ni en los Yungas."
+      },
+      {
+        question: "3. Mi momento favorito cuando estoy contigo es... 🥰",
+        options: [
+          "C0g3r",
+          "Tomarnos de las manos",
+          "Besarnos",
+          "Ir en la moto abrazadita a ti",
+          "Que me dejes llenita de ti",
+          "Todas las opciones"
+        ],
+        correctIndices: [5],
+        requiredSelections: 1,
+        hint: "Pista ✨: ¿por qué elegir solo una si me gusta todo?"
+      },
+      {
+        question: "4. Nuestro momento más romántico fue... 💞",
+        options: [
+          "Juntar monedas para pagar el hotel",
+          "C0g3r en el jacuzzi",
+          "Cuando me enseñaste a bailar en la plaza",
+          "Adoptar a nuestro bebé",
+          "Hacer el desayuno juntos en Copacabana"
+        ],
+        correctIndices: [0],
+        requiredSelections: 1,
+        hint: "Pista 💖: el verdadero romance se mide en moneditas."
+      },
+      {
+        question: "5. Mis dos partes favoritas de tu cuerpo son... 👀",
+        subHint: "✨ (Selecciona las 2 opciones correctas) ✨",
+        options: [
+          "Tus manos",
+          "Tu pipi",
+          "Tus labios",
+          "Tu espalda",
+          "Tus ojitos"
+        ],
+        correctIndices: [1, 4],
+        requiredSelections: 2,
+        hint: "Pista 💕: son dos cosas muy distintas entre sí."
+      },
+      {
+        question: "6. ¿En cuántos años nos vamos a casar? 💍",
+        options: [
+          "1",
+          "5",
+          "4",
+          "9",
+          "2"
+        ],
+        correctIndices: [0, 1, 2, 3, 4],
+        requiredSelections: 1,
+        hint: "Pista ✨: elige el número que te dicte el corazón."
+      }
+    ];
+
+    let currentIndex = 0;
+    let selectedCorrectCount = 0;
+    let isTransitioning = false;
+
+    const quizCard = document.getElementById("quizCard");
+    const progressFill = document.getElementById("progressFill");
+    const stepLabel = document.getElementById("stepLabel");
+    const questionText = document.getElementById("questionText");
+    const subHint = document.getElementById("subHint");
+    const optionsList = document.getElementById("optionsList");
+    const feedbackText = document.getElementById("feedbackText");
+
+    const letterScene = document.getElementById("letterScene");
+    const envelope = document.getElementById("envelope");
+    const hintText = document.getElementById("hintText");
+
+    function renderQuestion() {
+      isTransitioning = false;
+      selectedCorrectCount = 0;
+      const current = questions[currentIndex];
+
+      stepLabel.textContent = `✨ Pregunta ${currentIndex + 1} de ${questions.length} ✨`;
+      questionText.textContent = current.question;
+      progressFill.style.width = `${((currentIndex + 1) / questions.length) * 100}%`;
+
+      if (current.subHint) {
+        subHint.textContent = current.subHint;
+        subHint.classList.remove("hidden");
+      } else {
+        subHint.classList.add("hidden");
+      }
+
+      feedbackText.textContent = "";
+      feedbackText.classList.remove("ok");
+      optionsList.innerHTML = "";
+
+      const optionDecor = ["💗", "✨", "💕", "⭐", "💖", "🌸"];
+
+      current.options.forEach((optionLabel, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.innerHTML = `<span>${optionDecor[idx % optionDecor.length]}</span><span>${optionLabel}</span>`;
+        btn.addEventListener("click", () => handleSelectOption(idx, btn));
+        optionsList.appendChild(btn);
+      });
+    }
+
+    function handleSelectOption(selectedIndex, clickedBtn) {
+      if (isTransitioning || clickedBtn.disabled) return;
+      const current = questions[currentIndex];
+      const allButtons = optionsList.querySelectorAll(".option-btn");
+
+      if (current.correctIndices.includes(selectedIndex)) {
+        clickedBtn.classList.add("correct");
+        clickedBtn.disabled = true;
+        selectedCorrectCount++;
+
+        if (selectedCorrectCount >= current.requiredSelections) {
+          isTransitioning = true;
+          allButtons.forEach((b) => (b.disabled = true));
+          feedbackText.textContent = "💖 ¡Correcto! ✨";
+          feedbackText.classList.add("ok");
+
+          setTimeout(() => {
+            currentIndex++;
+            if (currentIndex < questions.length) {
+              renderQuestion();
+            } else {
+              quizCard.classList.add("hidden");
+              letterScene.classList.remove("hidden");
+            }
+          }, 650);
+        } else {
+          feedbackText.textContent = "💕 ¡Bien! Falta seleccionar 1 más...";
+          feedbackText.classList.add("ok");
+        }
+      } else {
+        clickedBtn.classList.add("wrong");
+        clickedBtn.disabled = true;
+        feedbackText.classList.remove("ok");
+        feedbackText.textContent = `Casi... ${current.hint}`;
+        quizCard.classList.remove("shake");
+        void quizCard.offsetWidth;
+        quizCard.classList.add("shake");
+      }
+    }
+
+    function toggleLetter() {
+      const isOpen = envelope.classList.toggle("open");
+      hintText.textContent = isOpen
+        ? "💌 Toca de nuevo para cerrar el sobre"
+        : "🎉 ¡Lo lograste! Toca el sobre para abrir tu carta 💌";
+    }
+
+    envelope.addEventListener("click", toggleLetter);
+    envelope.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        toggleLetter();
+      }
+    });
+
+    renderQuestion();
+  </script>
+</body>
+</html>
