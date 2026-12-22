@@ -24,7 +24,7 @@
       position: relative;
     }
 
-    /* --- LLUVIA DE CORAZONES Y ESTRELLITAS EN EL FONDO --- */
+    /* --- LLUVIA DE CORAZONES, ESTRELLITAS Y FLORECITAS --- */
     .floating-bg {
       position: fixed;
       inset: 0;
@@ -37,8 +37,9 @@
       position: absolute;
       bottom: -30px;
       font-size: 1.2rem;
-      opacity: 0.7;
+      opacity: 0.78;
       animation: floatUp linear infinite;
+      user-select: none;
     }
 
     @keyframes floatUp {
@@ -47,10 +48,10 @@
         opacity: 0;
       }
       15% {
-        opacity: 0.85;
+        opacity: 0.88;
       }
       85% {
-        opacity: 0.85;
+        opacity: 0.88;
       }
       100% {
         transform: translateY(-108vh) rotate(25deg) scale(1.15);
@@ -111,7 +112,7 @@
       color: #831843;
     }
 
-    /* --- TARJETA DE PREGUNTAS --- */
+    /* --- TARJETA DE PREGUNTAS / LABERINTO / PREMIO --- */
     .quiz-card {
       position: relative;
       background: rgba(255, 255, 255, 0.93);
@@ -225,6 +226,141 @@
 
     .feedback.ok {
       color: #15803d;
+    }
+
+    /* --- LABERINTO INTERACTIVO --- */
+    .maze-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    .maze-grid {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 2px;
+      width: 100%;
+      max-width: 316px;
+      background: #f9a8d4;
+      padding: 4px;
+      border-radius: 14px;
+      box-shadow: inset 0 2px 6px rgba(157, 23, 77, 0.15);
+    }
+
+    .cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      user-select: none;
+    }
+
+    .cell.wall {
+      background: linear-gradient(135deg, #f472b6, #ec4899);
+    }
+
+    .cell.path {
+      background: #fff5f9;
+    }
+
+    .cell.player {
+      background: #fce7f3;
+      animation: bounceMini 0.75s infinite alternate;
+    }
+
+    .cell.goal {
+      background: #ffe4ef;
+      animation: pulseHeart 1s infinite;
+    }
+
+    @keyframes bounceMini {
+      from { transform: scale(0.94); }
+      to { transform: scale(1.08); }
+    }
+
+    @keyframes pulseHeart {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.16); }
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(3, 54px);
+      grid-template-rows: repeat(2, 48px);
+      gap: 6px;
+      justify-content: center;
+    }
+
+    .ctrl-btn {
+      background: #fce7f3;
+      color: #9d174d;
+      border: 2px solid #f472b6;
+      border-radius: 12px;
+      font-size: 1.15rem;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .ctrl-btn:active {
+      background: #ec4899;
+      color: #fff;
+      transform: scale(0.93);
+    }
+
+    .ctrl-up { grid-column: 2; grid-row: 1; }
+    .ctrl-left { grid-column: 1; grid-row: 2; }
+    .ctrl-down { grid-column: 2; grid-row: 2; }
+    .ctrl-right { grid-column: 3; grid-row: 2; }
+
+    /* --- PREMIO PIXEL ART --- */
+    .pixel-stage {
+      background: #fff0f6;
+      border: 2px dashed #f472b6;
+      border-radius: 20px;
+      padding: 18px 12px 14px;
+      margin: 14px 0 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .kiss-hearts {
+      font-size: 1.2rem;
+      margin-bottom: 6px;
+      animation: pulseHeart 1.1s infinite;
+    }
+
+    #pixelCanvas {
+      width: 240px;
+      height: 168px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .action-btn {
+      display: inline-block;
+      background: linear-gradient(135deg, #ec4899, #db2777);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 24px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(219, 39, 119, 0.28);
+      transition: transform 0.15s ease;
+    }
+
+    .action-btn:active {
+      transform: scale(0.96);
     }
 
     /* --- SOBRE Y CARTA ROSITA --- */
@@ -377,14 +513,14 @@
   </style>
 </head>
 <body>
-  <!-- FONDO ANIMADO DE CORAZONES Y ESTRELLITAS -->
+  <!-- FONDO ANIMADO DE CORAZONES, ESTRELLITAS ROSADAS Y FLORECITAS -->
   <div class="floating-bg" id="floatingBg" aria-hidden="true"></div>
 
   <div class="container">
-    <!-- 1. PORTADA CON TU IMAGEN -->
+    <!-- 1. PORTADA CON TU IMAGEN DE GOOGLE DRIVE -->
     <header class="cover-banner">
       <img
-        src="https://www.dropbox.com/scl/fi/o280coqxnl7bhwdizfeq7/Gemini_Generated_Image_e2f8b26c06c037e4.jpg?rlkey=tvdzmmrmxgyby8i79glw8lsa4&st=5owyy33o&raw=1"
+        src="https://drive.google.com/thumbnail?id=10BLmvbOIDXUvxX6kYmWr-GzcBYe22vGm&sz=w1000"
         alt="Portada de la carta virtual"
         class="cover-avatar"
       />
@@ -396,7 +532,7 @@
 
     <!-- 2. TRIVIA DE 6 PREGUNTAS -->
     <div class="quiz-card" id="quizCard">
-      <div class="card-decor">💖 ✨ 💕 ✨ 💖</div>
+      <div class="card-decor">🌸 ✨ 💕 🌸 ✨</div>
       <div class="progress-bar">
         <div class="progress-fill" id="progressFill"></div>
       </div>
@@ -409,7 +545,39 @@
       <p class="feedback" id="feedbackText"></p>
     </div>
 
-    <!-- 3. SOBRE INTERACTIVO -->
+    <!-- 3. LABERINTO INTERACTIVO -->
+    <div class="quiz-card hidden" id="mazeCard">
+      <div class="card-decor">🌸 ⭐ 🧩 ⭐ 🌸</div>
+      <p class="step-label">✨ Mini reto antes del sobre ✨</p>
+      <h2 class="question-text">Lleva la estrellita ⭐ hasta el corazón 💖</h2>
+      <p class="sub-hint">Usa las flechitas para desbloquear tu premio pixel art</p>
+
+      <div class="maze-wrapper">
+        <div class="maze-grid" id="mazeGrid"></div>
+        <div class="controls">
+          <button type="button" class="ctrl-btn ctrl-up" onclick="movePlayer(-1, 0)" aria-label="Arriba">▲</button>
+          <button type="button" class="ctrl-btn ctrl-left" onclick="movePlayer(0, -1)" aria-label="Izquierda">◄</button>
+          <button type="button" class="ctrl-btn ctrl-down" onclick="movePlayer(1, 0)" aria-label="Abajo">▼</button>
+          <button type="button" class="ctrl-btn ctrl-right" onclick="movePlayer(0, 1)" aria-label="Derecha">►</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. PREMIO PIXEL ART: PAREJITA DÁNDOSE UN BESO -->
+    <div class="quiz-card hidden" id="prizeCard">
+      <div class="card-decor">💖 ✨ 💋 ✨ 💖</div>
+      <p class="step-label">✨ Premio desbloqueado ✨</p>
+      <h2 class="question-text">¡Lo lograste!</h2>
+
+      <div class="pixel-stage">
+        <div class="kiss-hearts">🌸 💖 ✨ 💖 🌸</div>
+        <canvas id="pixelCanvas" width="40" height="28"></canvas>
+      </div>
+
+      <button type="button" class="action-btn" id="toEnvelopeBtn">Ir al sobre 💌</button>
+    </div>
+
+    <!-- 5. SOBRE INTERACTIVO Y CARTA FINAL -->
     <div class="hidden" id="letterScene">
       <p class="hint" id="hintText">🎉 ¡Lo lograste! Toca el sobre para abrir tu carta 💌</p>
 
@@ -418,13 +586,13 @@
 
         <!-- DETALLE / SELLO EN EL SOBRE -->
         <div class="envelope-seal" aria-hidden="true">
-          <img src="https://www.dropbox.com/scl/fi/o280coqxnl7bhwdizfeq7/Gemini_Generated_Image_e2f8b26c06c037e4.jpg?rlkey=tvdzmmrmxgyby8i79glw8lsa4&st=5owyy33o&raw=1" alt="" />
+          <img src="https://drive.google.com/thumbnail?id=10BLmvbOIDXUvxX6kYmWr-GzcBYe22vGm&sz=w1000" alt="" />
         </div>
 
         <div class="letter">
           <!-- IMAGEN DENTRO DE LA CARTA -->
           <img
-            src="https://www.dropbox.com/scl/fi/o280coqxnl7bhwdizfeq7/Gemini_Generated_Image_e2f8b26c06c037e4.jpg?rlkey=tvdzmmrmxgyby8i79glw8lsa4&st=5owyy33o&raw=1"
+            src="https://drive.google.com/thumbnail?id=10BLmvbOIDXUvxX6kYmWr-GzcBYe22vGm&sz=w1000"
             alt="Recuerdo especial"
             class="letter-photo"
           />
@@ -443,17 +611,20 @@
   </div>
 
   <script>
-    // GENERA CORAZONES Y ESTRELLITAS FLOTANDO EN EL FONDO
+    // GENERA ESTRELLITAS ROSADAS, FLORECITAS Y CORAZONES FLOTANDO EN EL FONDO
     const floatingBg = document.getElementById("floatingBg");
-    const icons = ["💖", "✨", "💕", "⭐", "💗", "🌸"];
-    for (let i = 0; i < 22; i++) {
+    const icons = ["💖", "✨", "💕", "⭐", "💗", "🌸", "🌷", "🌺", "✿", "❀", "🩷", "✨"];
+    for (let i = 0; i < 44; i++) {
       const span = document.createElement("span");
       span.className = "sparkle";
       span.textContent = icons[i % icons.length];
       span.style.left = `${Math.random() * 100}%`;
-      span.style.animationDuration = `${6 + Math.random() * 7}s`;
-      span.style.animationDelay = `${Math.random() * 6}s`;
-      span.style.fontSize = `${0.9 + Math.random() * 0.9}rem`;
+      span.style.animationDuration = `${6 + Math.random() * 8}s`;
+      span.style.animationDelay = `${Math.random() * 7}s`;
+      span.style.fontSize = `${0.9 + Math.random() * 1.05}rem`;
+      if (span.textContent === "⭐" || span.textContent === "✿" || span.textContent === "❀") {
+        span.style.color = "#ec4899";
+      }
       floatingBg.appendChild(span);
     }
 
@@ -543,6 +714,8 @@
     let isTransitioning = false;
 
     const quizCard = document.getElementById("quizCard");
+    const mazeCard = document.getElementById("mazeCard");
+    const prizeCard = document.getElementById("prizeCard");
     const progressFill = document.getElementById("progressFill");
     const stepLabel = document.getElementById("stepLabel");
     const questionText = document.getElementById("questionText");
@@ -553,6 +726,7 @@
     const letterScene = document.getElementById("letterScene");
     const envelope = document.getElementById("envelope");
     const hintText = document.getElementById("hintText");
+    const toEnvelopeBtn = document.getElementById("toEnvelopeBtn");
 
     function renderQuestion() {
       isTransitioning = false;
@@ -608,7 +782,8 @@
               renderQuestion();
             } else {
               quizCard.classList.add("hidden");
-              letterScene.classList.remove("hidden");
+              mazeCard.classList.remove("hidden");
+              renderMaze();
             }
           }, 650);
         } else {
@@ -625,6 +800,160 @@
         quizCard.classList.add("shake");
       }
     }
+
+    /* --- LABERINTO INTERACTIVO (9x9) --- */
+    const mazeLayout = [
+      [1,1,1,1,1,1,1,1,1],
+      [1,0,0,0,1,0,0,0,1],
+      [1,0,1,0,1,0,1,0,1],
+      [1,0,1,0,0,0,1,0,1],
+      [1,0,1,1,1,0,1,0,1],
+      [1,0,0,0,1,0,0,0,1],
+      [1,1,1,0,1,1,1,0,1],
+      [1,0,0,0,0,0,0,2,1],
+      [1,1,1,1,1,1,1,1,1]
+    ];
+
+    let playerPos = { r: 1, c: 1 };
+    const mazeGrid = document.getElementById("mazeGrid");
+
+    function renderMaze() {
+      mazeGrid.innerHTML = "";
+      for (let r = 0; r < mazeLayout.length; r++) {
+        for (let c = 0; c < mazeLayout[r].length; c++) {
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          if (mazeLayout[r][c] === 1) {
+            cell.classList.add("wall");
+          } else {
+            cell.classList.add("path");
+          }
+          if (r === playerPos.r && c === playerPos.c) {
+            cell.classList.add("player");
+            cell.textContent = "⭐";
+          } else if (mazeLayout[r][c] === 2) {
+            cell.classList.add("goal");
+            cell.textContent = "💖";
+          }
+          mazeGrid.appendChild(cell);
+        }
+      }
+    }
+
+    function movePlayer(dr, dc) {
+      if (mazeCard.classList.contains("hidden")) return;
+      const nr = playerPos.r + dr;
+      const nc = playerPos.c + dc;
+      if (mazeLayout[nr] && mazeLayout[nr][nc] !== 1) {
+        playerPos = { r: nr, c: nc };
+        renderMaze();
+        if (mazeLayout[nr][nc] === 2) {
+          setTimeout(() => {
+            mazeCard.classList.add("hidden");
+            prizeCard.classList.remove("hidden");
+            startPixelAnimation();
+          }, 400);
+        }
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowUp") movePlayer(-1, 0);
+      if (e.key === "ArrowDown") movePlayer(1, 0);
+      if (e.key === "ArrowLeft") movePlayer(0, -1);
+      if (e.key === "ArrowRight") movePlayer(0, 1);
+    });
+
+    /* --- PREMIO PIXEL ART: NIÑO CON LENTES + NIÑA CON CABELLO NEGRO --- */
+    const pixelCanvas = document.getElementById("pixelCanvas");
+    const ctx = pixelCanvas.getContext("2d");
+    let kissInterval = null;
+    let frame = 0;
+
+    const colors = {
+      skin: "#f6c9a9",
+      blush: "#f472b6",
+      boyHair: "#3b2314",
+      glasses: "#1f2937",
+      lens: "#e0f2fe",
+      boyShirt: "#3b82f6",
+      boyPants: "#1e3a8a",
+      girlHair: "#111827",
+      girlBow: "#ec4899",
+      girlDress: "#f472b6",
+      heart: "#e11d48",
+      heartSoft: "#fb7185",
+      star: "#facc15"
+    };
+
+    function px(x, y, w, h, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, w, h);
+    }
+
+    function drawKissScene(shift) {
+      ctx.clearRect(0, 0, 40, 28);
+
+      const hy = shift === 1 ? 2 : 3;
+      px(18, hy + 1, 1, 2, colors.heart);
+      px(19, hy, 1, 3, colors.heart);
+      px(20, hy + 1, 1, 3, colors.heart);
+      px(21, hy, 1, 3, colors.heart);
+      px(22, hy + 1, 1, 2, colors.heart);
+
+      px(5, 5, 1, 1, colors.blush);
+      px(34, 6, 1, 1, colors.blush);
+      px(9, 10, 1, 1, colors.star);
+      px(31, 9, 1, 1, colors.star);
+
+      // Niño con lentes
+      const bx = 9 + shift;
+      px(bx + 1, 8, 7, 2, colors.boyHair);
+      px(bx, 9, 2, 3, colors.boyHair);
+      px(bx + 1, 10, 7, 6, colors.skin);
+      px(bx + 6, 13, 1, 1, colors.blush);
+      px(bx + 3, 11, 5, 2, colors.glasses);
+      px(bx + 4, 11, 2, 1, colors.lens);
+      px(bx + 7, 11, 1, 1, colors.lens);
+      px(bx + 1, 16, 7, 6, colors.boyShirt);
+      px(bx + 2, 22, 2, 4, colors.boyPants);
+      px(bx + 5, 22, 2, 4, colors.boyPants);
+
+      // Niña con cabello negro
+      const gx = 22 - shift;
+      px(gx + 1, 8, 7, 2, colors.girlHair);
+      px(gx + 6, 9, 3, 10, colors.girlHair);
+      px(gx + 1, 9, 1, 8, colors.girlHair);
+      px(gx + 6, 7, 2, 1, colors.girlBow);
+      px(gx + 7, 8, 1, 1, colors.girlBow);
+      px(gx, 10, 6, 6, colors.skin);
+      px(gx + 2, 12, 2, 1, colors.girlHair);
+      px(gx + 1, 13, 1, 1, colors.blush);
+      px(gx + 1, 16, 6, 5, colors.girlDress);
+      px(gx, 20, 8, 2, colors.girlDress);
+      px(gx + 2, 22, 1, 4, colors.skin);
+      px(gx + 5, 22, 1, 4, colors.skin);
+
+      if (shift === 1) {
+        px(19, 13, 2, 1, colors.heartSoft);
+      }
+    }
+
+    function startPixelAnimation() {
+      if (kissInterval) clearInterval(kissInterval);
+      frame = 0;
+      drawKissScene(0);
+      kissInterval = setInterval(() => {
+        frame = (frame + 1) % 2;
+        drawKissScene(frame);
+      }, 650);
+    }
+
+    toEnvelopeBtn.addEventListener("click", () => {
+      if (kissInterval) clearInterval(kissInterval);
+      prizeCard.classList.add("hidden");
+      letterScene.classList.remove("hidden");
+    });
 
     function toggleLetter() {
       const isOpen = envelope.classList.toggle("open");
